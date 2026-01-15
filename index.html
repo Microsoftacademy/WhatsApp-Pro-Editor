@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Editor Ultimate</title>
+    <style>
+        :root {
+            --wa-teal: #008069;
+            --wa-light: #25D366;
+            --wa-bg: #efe7dd;
+            --msg-sent: #d9fdd3;
+            --white: #ffffff;
+            --gray-bg: #f0f2f5;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #d1d7db;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+            height: 85vh;
+        }
+
+        /* --- Editor Side --- */
+        .editor-box {
+            flex: 1;
+            min-width: 320px;
+            background: var(--white);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: var(--wa-teal);
+            color: white;
+            padding: 15px;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-link {
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+            background: none;
+            border: none;
+        }
+
+        .toolbar {
+            padding: 10px;
+            background: #f0f2f5;
+            display: flex;
+            gap: 6px;
+            border-bottom: 1px solid #ddd;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #54656f;
+            flex-grow: 1;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .tool-btn:hover { background: #e9edef; }
+
+        .emoji-toggle-btn {
+            font-size: 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            transition: transform 0.2s;
+            margin-right: 5px;
+        }
+        .emoji-toggle-btn:hover { transform: scale(1.1); }
+        .emoji-toggle-btn.active { background: #d9fdd3; border-radius: 50%; }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .footer-actions {
+            padding: 12px 15px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f0f2f5;
+            border-radius: 0 0 10px 10px;
+            gap: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            padding: 10px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-copy { background-color: #54656f; color: white; }
+        .btn-copy:hover { background-color: #3b4a54; }
+
+        .btn-wa { background-color: var(--wa-light); color: white; }
+        .btn-wa:hover { background-color: #1ebc57; }
+
+        /* --- Emoji Panel --- */
+        .emoji-panel {
+            display: none;
+            height: 180px;
+            overflow-y: auto;
+            background: #fff;
+            border-top: 1px solid #ddd;
+            padding: 10px;
+            grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+            gap: 5px;
+        }
+        .emoji-panel.show { display: grid; }
+        
+        .emoji-item {
+            font-size: 24px;
+            cursor: pointer;
+            text-align: center;
+            padding: 5px;
+            border-radius: 5px;
+            user-select: none;
+        }
+        .emoji-item:hover { background-color: #f0f2f5; }
+
+        /* --- Preview Side --- */
+        .preview-box {
+            flex: 1;
+            min-width: 320px;
+            background-color: var(--wa-bg);
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px); 
+            background-size: 20px 20px;
+            border-radius: 15px;
+            border: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .preview-header {
+            background: var(--wa-teal);
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: #ccc;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            color: #fff;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .msg-bubble {
+            background-color: var(--msg-sent);
+            color: #111b21;
+            padding: 6px 7px 8px 9px;
+            border-radius: 7px 0 7px 7px;
+            box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+            max-width: 90%;
+            font-size: 14.2px;
+            line-height: 19px;
+            position: relative;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .msg-bubble::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -8px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid var(--msg-sent);
+            border-right: 8px solid transparent;
+        }
+
+        .meta {
+            float: right;
+            margin-left: 10px;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #667781;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* --- Preview Styles --- */
+        .wa-bold { font-weight: bold; }
+        .wa-italic { font-style: italic; }
+        .wa-strike { text-decoration: line-through; }
+        
+        /* Inline Code Preview Style */
+        .wa-code {
+            font-family: "Consolas", "Menlo", monospace;
+            background-color: rgba(0,0,0,0.08);
+            padding: 0 4px;
+            border-radius: 3px;
+            color: #54656f;
+            font-size: 90%;
+            letter-spacing: -0.02em;
+        }
+
+        /* Block Quote Style */
+        .wa-quote {
+            border-left: 4px solid #008069;
+            background-color: rgba(0,0,0,0.03);
+            padding: 5px 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-style: italic;
+            display: block;
+        }
+
+        /* List Style */
+        .wa-list-item {
+            display: flex;
+            margin-left: 5px;
+        }
+        .wa-list-item::before {
+            content: "•";
+            margin-right: 8px;
+            font-weight: bold;
+            color: #54656f;
+        }
+
+        /* Toast */
+        .toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 12px;
+            position: fixed;
+            z-index: 10;
+            left: 50%;
+            bottom: 40px;
+            transform: translateX(-50%);
+        }
+        .toast.show { visibility: visible; animation: fadein 0.3s, fadeout 0.3s 2.5s; }
+        @keyframes fadein { from {bottom: 10px; opacity: 0;} to {bottom: 40px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 40px; opacity: 1;} to {bottom: 10px; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+
+    <!-- Editor -->
+    <div class="editor-box">
+        <div class="header">
+            WhatssApp Pro Editor
+            <button class="clear-link" onclick="clearText()">Clear</button>
+        </div>
+        
+        <div class="toolbar">
+            <button class="emoji-toggle-btn" id="emojiBtn" onclick="toggleEmojiPanel()" title="Emojis">😀</button>
+            <div style="width: 1px; height: 20px; background: #ddd; margin: 0 5px;"></div>
+            
+            <button class="tool-btn" onclick="insertFormat('*', '*')"><b>B</b></button>
+            <button class="tool-btn" onclick="insertFormat('_', '_')"><i>I</i></button>
+            <button class="tool-btn" onclick="insertFormat('~', '~')"><s>S</s></button>
+            <button class="tool-btn" onclick="insertFormat('`', '`')" title="Inline Code"><code>&lt;/&gt;</code></button>
+            <button class="tool-btn" onclick="insertLineStart('> ')" title="Quote">❝ Qt</button>
+            <button class="tool-btn" onclick="insertLineStart('- ')" title="List">≣ List</button>
+        </div>
+
+        <div class="input-wrapper">
+            <textarea id="inputBox" placeholder="Type here... Use buttons for style." spellcheck="false"></textarea>
+            <div id="emojiPanel" class="emoji-panel"></div>
+        </div>
+
+        <div class="footer-actions">
+            <span style="color:#888; font-size:12px;" id="charCount">0 chars</span>
+            <div class="button-group">
+                <button class="action-btn btn-copy" onclick="copyText()">📋 Copy</button>
+                <button class="action-btn btn-wa" onclick="openWhatsApp()">🚀 Open WA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-box">
+        <div class="preview-header">
+            <div class="avatar">👤</div>
+            <div style="font-weight: 500;">Your Message</div>
+        </div>
+        <div class="chat-area">
+            <div class="msg-bubble">
+                <span id="output">Preview...</span>
+                <div class="meta">
+                    <span id="clock">12:00</span>
+                    <svg viewBox="0 0 16 15" width="16" height="15" fill="#53bdeb"><path d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.879a.32.32 0 0 1-.484.033l-.358-.325a.319.319 0 0 0-.484.032l-.378.483a.418.418 0 0 0 .036.541l1.32 1.266c.143.14.361.125.484-.033l6.272-7.674a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.879a.32.32 0 0 1-.484.033L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l4.272-5.225a.366.366 0 0 0-.064-.512z"></path></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="toast" class="toast">Copied to clipboard!</div>
+
+<script>
+    const inputBox = document.getElementById('inputBox');
+    const output = document.getElementById('output');
+    const charCount = document.getElementById('charCount');
+    const emojiPanel = document.getElementById('emojiPanel');
+    const emojiBtn = document.getElementById('emojiBtn');
+
+    // Emoji Population
+    const emojiList = [
+        "😀","😃","😄","😁","😆","😅","😂","🤣","🥲","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘",
+        "😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🥳","😏","😒","😞","😔","😟","😕","🙁","☹️",
+        "😣","😖","😫","😩","🥺","😢","😭","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥",
+        "🤗","🤔","🫣","🤭","🫡","🤫","🫠","🤥","😶","😐","😑","😬","🙄","😯","😦","😧","😮","😲",
+        "🥱","😴","🤤","😪","😵","🤐","🥴","🤢","🤮","🤧","😷","🤒","🤕","🤑","🤠","😈",
+        "👋","🤚","🖐","✋","🖖","👌","🤌","🤏","✌️","🤞","🫰","🤟","🤘","🤙","👈","👉","👆","👇","👍","👎",
+        "✊","👊","🤛","🤜","👏","🙌","🫶","👐","🤲","🤝","🙏","✍️","💪","👀","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","🔥","✨","⭐","💯","✅","❌"
+    ];
+
+    emojiList.forEach(emo => {
+        const span = document.createElement('div');
+        span.className = 'emoji-item';
+        span.textContent = emo;
+        span.onclick = () => insertEmoji(emo);
+        emojiPanel.appendChild(span);
+    });
+
+    function toggleEmojiPanel() {
+        if (emojiPanel.classList.contains('show')) {
+            emojiPanel.classList.remove('show');
+            emojiBtn.classList.remove('active');
+        } else {
+            emojiPanel.classList.add('show');
+            emojiBtn.classList.add('active');
+        }
+    }
+
+    // --- Formatting Logic ---
+    inputBox.addEventListener('input', updatePreview);
+
+    function updatePreview() {
+        const raw = inputBox.value;
+        charCount.textContent = raw.length + " chars";
+
+        if (raw.trim() === "") {
+            output.innerHTML = '<span style="color:#888;">Preview...</span>';
+            return;
+        }
+
+        let formatted = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        // 1. Quote (> text)
+        formatted = formatted.replace(/^&gt; (.*$)/gm, '<span class="wa-quote">$1</span>');
+
+        // 2. List (- text)
+        formatted = formatted.replace(/^- (.*$)/gm, '<span class="wa-list-item">$1</span>');
+
+        // 3. Inline Code (`text`) -> Single backtick logic fixed
+        formatted = formatted.replace(/`([^`]+)`/g, '<span class="wa-code">$1</span>');
+
+        // 4. Bold (*text*)
+        formatted = formatted.replace(/\*([^\s][\s\S]*?[^\s]|[^\s])\*/g, '<span class="wa-bold">$1</span>');
+
+        // 5. Italic (_text_)
+        formatted = formatted.replace(/_([^\s][\s\S]*?[^\s]|[^\s])_/g, '<span class="wa-italic">$1</span>');
+
+        // 6. Strike (~text~)
+        formatted = formatted.replace(/~([^\s][\s\S]*?[^\s]|[^\s])~/g, '<span class="wa-strike">$1</span>');
+
+        // 7. Line Breaks
+        formatted = formatted.replace(/\n/g, '<br>');
+
+        output.innerHTML = formatted;
+    }
+
+    function insertFormat(startTag, endTag) {
+        const start = inputBox.selectionStart;
+        const end = inputBox.selectionEnd;
+        const text = inputBox.value;
+        inputBox.value = text.substring(0, start) + startTag + text.substring(start, end) + endTag + text.substring(end);
+        inputBox.focus();
+        if(start === end) {
+            inputBox.selectionStart = start + startTag.length;
+            inputBox.selectionEnd = start + startTag.length;
+        } else {
+            inputBox.selectionStart = end + startTag.length + endTag.length;
+            inputBox.selectionEnd = end + startTag.length + endTag.length;
+        }
+        updatePreview();
+    }
+
+    function insertLineStart(symbol) {
+        const start = inputBox.selectionStart;
+        const text = inputBox.value;
+        inputBox.value = text.substring(0, start) + symbol + text.substring(start);
+        inputBox.focus();
+        inputBox.selectionStart = inputBox.selectionEnd = start + symbol.length;
+        updatePreview();
+    }
+
+    function insertEmoji(emo) {
+        const start = inputBox.selectionStart;
+        const end = inputBox.selectionEnd;
+        const text = inputBox.value;
+        inputBox.value = text.substring(0, start) + emo + text.substring(end);
+        inputBox.focus();
+        inputBox.selectionStart = inputBox.selectionEnd = start + emo.length;
+        updatePreview();
+    }
+
+    function clearText() {
+        inputBox.value = "";
+        updatePreview();
+    }
+
+    function copyText() {
+        if (!inputBox.value) { showToast("Empty text!", 2000); return; }
+        navigator.clipboard.writeText(inputBox.value).then(() => {
+            showToast("Copied successfully!");
+        }).catch(() => {
+            inputBox.select();
+            document.execCommand('copy');
+            showToast("Copied successfully!");
+        });
+    }
+
+    // --- ULTIMATE FIX FOR EMOJI TRANSFER ---
+    function openWhatsApp() {
+        const text = inputBox.value;
+        if (!text) { showToast("Write something first!", 2000); return; }
+        
+        // Use api.whatsapp.com instead of wa.me
+        // This endpoint handles UTF-8 (Emoji) encoding much better
+        const encodedText = encodeURIComponent(text);
+        const url = `https://api.whatsapp.com/send?text=${encodedText}`;
+        
+        window.open(url, '_blank');
+    }
+
+    function showToast(msg = "Copied!", duration = 3000) {
+        const x = document.getElementById("toast");
+        x.textContent = msg;
+        x.className = "toast show";
+        setTimeout(() => { x.className = x.className.replace("show", ""); }, duration);
+    }
+
+    setInterval(() => {
+        const d = new Date();
+        document.getElementById('clock').textContent = d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }, 1000);
+
+    updatePreview();
+
+</script>
+
+</body>
+</html>
